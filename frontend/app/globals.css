@@ -124,3 +124,43 @@ html, body { max-width: 100%; overflow-x: clip; }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Device view: more room for the catalogue and an explicit navigation toggle. */
+.sidebar.sidebar-hidden { display: none; }
+.main.main-expanded { margin-left: 0; }
+.device-screen .content { max-width: none; }
+.sidebar-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: #555568; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sidebar-toggle input { width: 17px; height: 17px; accent-color: #7763e9; cursor: pointer; }
+.device-screen .topbar { gap: 20px; justify-content: flex-start; }
+.device-screen .top-actions { margin-left: auto; }
+.device-mobile-menu { display: none !important; }
+.devices-table { width: 100%; min-width: 0; table-layout: fixed; }
+.devices-table th, .devices-table td { padding: 12px 6px; white-space: normal; overflow-wrap: anywhere; }
+.devices-table th:first-child, .devices-table td:first-child { width: 4%; }
+.devices-table th:nth-child(2), .devices-table td:nth-child(2) { width: 14%; }
+.devices-table th:last-child, .devices-table td:last-child { width: 88px; }
+.devices-table .identity { gap: 6px; min-width: 0; }
+.devices-table .identity strong { overflow-wrap: anywhere; }
+.devices-table .item-icon { flex-shrink: 0; }
+.devices-table .row-actions { gap: 0; }
+@media (max-width: 1000px) {
+  .devices-table .item-icon { display: none; }
+  .devices-table th, .devices-table td { font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .device-screen .topbar { gap: 10px; }
+  .device-screen .breadcrumbs { display: none; }
+  .devices-table, .devices-table tbody, .devices-table tr, .devices-table td { display: block; width: 100%; }
+  .devices-table thead { display: none; }
+  .devices-table tr { padding: 12px 16px; border-bottom: 1px solid #ececf1; }
+  .devices-table td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; text-align: right; }
+  .devices-table td::before { content: attr(data-label); color: #77788b; font-size: 12px; font-weight: 600; text-align: left; }
+  .devices-table td:first-child, .devices-table td:nth-child(2), .devices-table td:last-child { width: 100%; }
+  .devices-table .actions-cell { justify-content: flex-end; }
+}
+
+/* Compact edge control for the device navigation panel. */
+.sidebar-toggle { position: fixed; z-index: 22; top: 140px; left: 0; display: grid; place-items: center; width: 30px; height: 46px; padding: 0; border: 1px solid #e1dff0; border-left: 0; border-radius: 0 9px 9px 0; background: #fff; color: #6b55d9; box-shadow: 0 2px 8px #25223b14; }
+.sidebar-toggle:hover { background: #f0edff; }
+.sidebar-toggle:focus-visible { outline: 2px solid #7965e9; outline-offset: 2px; }
+.sidebar-toggle.sidebar-toggle-open { left: 246px; }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import DeviceImport from './DeviceImport';
 import SortingControls from './SortingControls';
 import { sortRecords } from '../lib/sorting.mjs';
-import { Activity, Archive, ArrowDownUp, ArrowRight, Box, Building2, Check, ChevronDown, CircleHelp, Cpu, Database, HardDrive, Layers3, LayoutDashboard, Menu, Monitor, MoreHorizontal, Plus, RefreshCw, Search, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Activity, Archive, ArrowDownUp, ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Cpu, Database, HardDrive, Layers3, LayoutDashboard, Menu, Monitor, MoreHorizontal, Plus, RefreshCw, Search, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
 
 const sections = [
   { key: 'devices', label: 'Устройства', icon: Monitor, singular: 'устройство' },
@@ -53,6 +53,8 @@ export default function Dashboard({ initialResults, token, roles }) {
   const [results, setResults] = useState(initialResults);
   const [active, setActive] = useState('devices');
   const [overview, setOverview] = useState(false);
+  const [deviceSidebarVisible, setDeviceSidebarVisible] = useState(false);
+  const isDeviceScreen = active === 'devices' && !overview;
   const [query, setQuery] = useState('');
   const [sortFieldsBySection, setSortFieldsBySection] = useState({});
   const [sortDirectionsBySection, setSortDirectionsBySection] = useState({});
@@ -105,7 +107,7 @@ export default function Dashboard({ initialResults, token, roles }) {
     }));
     setResults(Object.fromEntries(entries));
   }
-  function selectSection(key) { setOverview(false); setActive(key); setQuery(''); setNotice(''); setMobileOpen(false); }
+  function selectSection(key) { if (key === 'devices') setDeviceSidebarVisible(false); setOverview(false); setActive(key); setQuery(''); setNotice(''); setMobileOpen(false); }
   function openEditor(item = null) {
     const values = Object.fromEntries(fields[active].map(field => [field.key, item?.[field.key] ?? (field.key === 'percent' ? 0 : '')]));
     setNotice(''); setEditing({ id: item?.id, values });
@@ -138,15 +140,16 @@ export default function Dashboard({ initialResults, token, roles }) {
   const columns = active === 'devices' ? availableSortFields.map(field => field.label) : active === 'companies' ? ['Компания', 'Адрес', 'Контакты'] : active === 'models' ? ['Модель', 'Производитель', 'Тип устройства'] : ['Название', 'Идентификатор'];
 
   return <div className="app-shell">
-    <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
+    <aside id="sidebar-navigation" className={`sidebar ${mobileOpen ? 'sidebar-open' : ''} ${isDeviceScreen && !deviceSidebarVisible ? 'sidebar-hidden' : ''}`}>
       <div className="nav-label">ОБЗОР</div>
       <button className={`nav-item overview ${overview ? 'active' : ''}`} onClick={() => { setOverview(true); setMobileOpen(false); }}><LayoutDashboard size={18}/> Обзор инфраструктуры</button>
       <nav>{sections.map(section => { const Icon = section.icon; return <button key={section.key} className={`nav-item ${!overview && active === section.key ? 'active' : ''} ${section.key === 'devices' ? 'nav-devices' : ''}`} onClick={() => selectSection(section.key)}><Icon size={18}/><span>{section.label}</span>{section.key === 'devices' && <span className="nav-count">{filled('devices')}</span>}</button>; })}</nav>
 
     </aside>
-    {mobileOpen && <button className="sidebar-backdrop" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)}/>}
-    <main className="main">
-      <header className="topbar"><button className="mobile-menu icon-button" aria-label="Открыть меню" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumbs"><span>Рабочее пространство</span><span className="crumb-slash">/</span><strong>{overview ? 'Обзор инфраструктуры' : current.label}</strong></div><div className="top-actions"><span className="live-dot"/> Система управления активами <div className="top-avatar">А</div></div></header>
+    {isDeviceScreen && <button type="button" className={`sidebar-toggle ${deviceSidebarVisible ? 'sidebar-toggle-open' : ''}`} aria-controls="sidebar-navigation" aria-expanded={deviceSidebarVisible} aria-label={deviceSidebarVisible ? '\u0421\u043a\u0440\u044b\u0442\u044c \u0431\u043e\u043a\u043e\u0432\u0443\u044e \u043f\u0430\u043d\u0435\u043b\u044c' : '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0431\u043e\u043a\u043e\u0432\u0443\u044e \u043f\u0430\u043d\u0435\u043b\u044c'} onClick={() => { const next = !deviceSidebarVisible; setDeviceSidebarVisible(next); setMobileOpen(next); }}>{deviceSidebarVisible ? <ChevronLeft size={22}/> : <ChevronRight size={22}/>}</button>}
+    {mobileOpen && <button className="sidebar-backdrop" aria-label="Закрыть меню" onClick={() => { setMobileOpen(false); setDeviceSidebarVisible(false); }}/> }
+    <main className={`main ${isDeviceScreen && !deviceSidebarVisible ? 'main-expanded' : ''} ${isDeviceScreen ? 'device-screen' : ''}`}>
+      <header className="topbar"><button className={`mobile-menu icon-button ${isDeviceScreen ? 'device-mobile-menu' : ''}`} aria-label="Открыть меню" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumbs"><span>Рабочее пространство</span><span className="crumb-slash">/</span><strong>{overview ? 'Обзор инфраструктуры' : current.label}</strong></div><div className="top-actions"><span className="live-dot"/> Система управления активами <div className="top-avatar">А</div></div></header>
       <div className="content">
         <div className="page-heading"><h1>{overview ? 'Обзор инфраструктуры' : current.label}<span className="heading-period">.</span></h1>{!overview && canEdit && <div className="heading-actions">{active === 'devices' && <button className="secondary-button" onClick={() => setImporting(true)}>Импорт CSV</button>}<button className="primary-button" onClick={() => openEditor()}><Plus size={18}/> Добавить {current.singular}</button></div>}</div>
         {overview && <div className="stats-grid"><Stat icon={Monitor} label="Всего устройств" value={filled('devices')} note="В вашей инфраструктуре" tone="violet"/><Stat icon={Building2} label="Компании" value={filled('companies')} note="В базе данных" tone="blue"/><Stat icon={Layers3} label="Типы устройств" value={filled('types')} note="Категории активов" tone="orange"/><Stat icon={ShieldCheck} label="Статусы" value={filled('statuses')} note="Доступно для назначения" tone="green"/></div>}
@@ -162,18 +165,18 @@ export default function Dashboard({ initialResults, token, roles }) {
           {notice && !editing && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Закрыть"><X size={16}/></button></div>}
           {results[active]?.error ? <div className="empty"><div className="empty-icon error-icon"><Database size={23}/></div><h3>Нет подключения к данным</h3><p>{results[active].error}</p><button className="secondary-button" onClick={refresh}><RefreshCw size={15}/> Повторить</button></div> : filtered.length === 0 ? <div className="empty"><div className="empty-icon"><Archive size={23}/></div><h3>{query ? 'Ничего не найдено' : 'Здесь пока пусто'}</h3><p>{query ? 'Попробуйте изменить поисковый запрос.' : `Добавьте ${current.singular}, чтобы начать работу.`}</p>{!query && canEdit && <button className="secondary-button" onClick={() => openEditor()}><Plus size={16}/> Добавить запись</button>}</div> : <div className="table-scroll"><table className={active === 'devices' ? 'devices-table' : undefined}><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}<th><span className="sr-only">Действия</span></th></tr></thead><tbody>{sortedRecords.map(item => <tr key={item.id}>
             {active === 'devices' ? <>
-              <td>{item.id}</td>
-              <td><div className="identity"><div className="item-icon device-icon"><Monitor size={17}/></div><strong>{item.hostname || '\u2014'}</strong></div></td>
-              <td>{item.company?.name || lookup(data, 'companies', item.companyId)}</td>
-              <td>{item.deviceType?.name || lookup(data, 'types', item.deviceTypeId)}</td>
-              <td>{item.deviceModel?.name || lookup(data, 'models', item.deviceModelId)}</td>
-              <td>{item.operatingSystem?.name || lookup(data, 'operating-systems', item.operatingSystemId)}</td>
-              <td><span className="status-badge"><span/>{item.status?.name || lookup(data, 'statuses', item.statusId)}</span></td>
-              <td className="mono">{item.ipAddress || '\u2014'}</td>
-              <td>{item.domainName || '\u2014'}</td>
-              <td><PercentBadge value={item.percent}/></td>
+              <td data-label={availableSortFields[0].label}>{item.id}</td>
+              <td data-label={availableSortFields[1].label}><div className="identity"><div className="item-icon device-icon"><Monitor size={17}/></div><strong>{item.hostname || '\u2014'}</strong></div></td>
+              <td data-label={availableSortFields[2].label}>{item.company?.name || lookup(data, 'companies', item.companyId)}</td>
+              <td data-label={availableSortFields[3].label}>{item.deviceType?.name || lookup(data, 'types', item.deviceTypeId)}</td>
+              <td data-label={availableSortFields[4].label}>{item.deviceModel?.name || lookup(data, 'models', item.deviceModelId)}</td>
+              <td data-label={availableSortFields[5].label}>{item.operatingSystem?.name || lookup(data, 'operating-systems', item.operatingSystemId)}</td>
+              <td data-label={availableSortFields[6].label}><span className="status-badge"><span/>{item.status?.name || lookup(data, 'statuses', item.statusId)}</span></td>
+              <td data-label={availableSortFields[7].label} className="mono">{item.ipAddress || '\u2014'}</td>
+              <td data-label={availableSortFields[8].label}>{item.domainName || '\u2014'}</td>
+              <td data-label={availableSortFields[9].label}><PercentBadge value={item.percent}/></td>
             </> : <><td><div className="identity"><div className="item-icon">{initials(item.name)}</div><div><strong>{item.name}</strong><small>ID #{item.id}</small></div></div></td>{active === 'companies' ? <><td>{item.address || '—'}</td><td>{item.email || item.phoneNumber || '—'}</td></> : active === 'models' ? <><td>{lookup(data, 'manufacturers', item.manufacturerId)}</td><td>{lookup(data, 'types', item.deviceTypeId)}</td></> : <td className="muted">#{item.id}</td>}</>}
-            <td><div className="row-actions">{canEdit && <><button onClick={() => openEditor(item)} aria-label={`Изменить ${item.hostname || item.name}`} title="Изменить"><Settings2 size={21} strokeWidth={2.4}/></button><button onClick={() => remove(item)} aria-label={`Удалить ${item.hostname || item.name}`} title="Удалить"><Trash2 size={21} strokeWidth={2.4}/></button></>}</div></td></tr>)}</tbody></table></div>}
+            <td className="actions-cell"><div className="row-actions">{canEdit && <><button onClick={() => openEditor(item)} aria-label={`Изменить ${item.hostname || item.name}`} title="Изменить"><Settings2 size={21} strokeWidth={2.4}/></button><button onClick={() => remove(item)} aria-label={`Удалить ${item.hostname || item.name}`} title="Удалить"><Trash2 size={21} strokeWidth={2.4}/></button></>}</div></td></tr>)}</tbody></table></div>}
           <div className="table-footer"><span>Показано {results[active]?.error ? 0 : filtered.length} из {results[active]?.error ? '—' : (results[active]?.data.length || 0)} записей</span></div>
         </section>}
       </div>
