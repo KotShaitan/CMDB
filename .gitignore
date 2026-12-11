@@ -6,3 +6,6 @@
 **/node_modules/
 **/.next/
 .vs/
+
+/тз.txt
+/CSV_IMPORT.md
