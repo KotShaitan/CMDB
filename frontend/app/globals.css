@@ -87,3 +87,40 @@
   background: #fff;
   color: #555567;
 }
+
+/* Навигация и читаемость каталога */
+.nav-devices { margin: 8px 0 12px; position: relative; }
+.nav-devices::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: #dcdbe6; }
+.sidebar nav { border-top: 1px solid #dcdbe6; padding-top: 7px; }
+.nav-devices.active::before { left: 0; top: 50%; transform: translateY(-50%); }
+.nav-devices::after { bottom: -7px; }
+.row-actions { gap: 8px; }
+.row-actions button { display: grid; place-items: center; min-width: 38px; min-height: 38px; color: #66637b; }
+.row-actions button:focus-visible { outline: 2px solid #7965e9; outline-offset: 2px; }
+body { font-size: 14px; }
+.nav-item, .workspace strong, .table-card td, .primary-button, .secondary-button { font-size: 14px; }
+.table-card th, .table-card small, .table-footer, .toolbar-hint, .form-field, .sorting-description strong, .sorting-field, .sorting-direction { font-size: 12px; }
+.sorting-description span { font-size: 11px; }
+
+/* Keep all device fields readable; scroll horizontally on narrow screens. */
+.devices-table { min-width: 1500px; }
+.devices-table th, .devices-table td { white-space: nowrap; }
+
+/* Horizontal overflow belongs to the table, not the page. */
+html, body { max-width: 100%; overflow-x: clip; }
+.main, .content, .table-card, .table-scroll, .sorting-fields { min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.percent-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 5px 9px;
+  border: 1px solid hsl(var(--percent-hue) 65% 76%);
+  border-radius: 7px;
+  background: hsl(var(--percent-hue) 80% 92%);
+  color: hsl(var(--percent-hue) 80% 25%);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

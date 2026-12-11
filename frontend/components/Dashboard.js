@@ -37,6 +37,11 @@ const fields = {
 
 function initials(value) { return (value || '?').split(/[\s.-]+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
 function lookup(data, key, id) { return data[key]?.find(item => item.id === id)?.name || '—'; }
+function PercentBadge({ value }) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return '\u2014';
+  const hue = Math.max(0, Math.min(100, Number(value))) * 0.9;
+  return <span className="percent-badge" style={{ '--percent-hue': hue }}>{value}%</span>;
+}
 function getError(message) {
   if (message.includes('Entity is in use')) return 'Нельзя удалить запись: она используется в других объектах.';
   if (message.includes('Referenced entity')) return 'Связанная запись не найдена. Обновите данные и попробуйте снова.';
@@ -47,6 +52,7 @@ export default function Dashboard({ initialResults, token, roles }) {
   const canEdit = roles.includes('admin') || roles.includes('manager');
   const [results, setResults] = useState(initialResults);
   const [active, setActive] = useState('devices');
+  const [overview, setOverview] = useState(false);
   const [query, setQuery] = useState('');
   const [sortFieldsBySection, setSortFieldsBySection] = useState({});
   const [sortDirectionsBySection, setSortDirectionsBySection] = useState({});
@@ -99,7 +105,7 @@ export default function Dashboard({ initialResults, token, roles }) {
     }));
     setResults(Object.fromEntries(entries));
   }
-  function selectSection(key) { setActive(key); setQuery(''); setNotice(''); setMobileOpen(false); }
+  function selectSection(key) { setOverview(false); setActive(key); setQuery(''); setNotice(''); setMobileOpen(false); }
   function openEditor(item = null) {
     const values = Object.fromEntries(fields[active].map(field => [field.key, item?.[field.key] ?? (field.key === 'percent' ? 0 : '')]));
     setNotice(''); setEditing({ id: item?.id, values });
@@ -129,26 +135,22 @@ export default function Dashboard({ initialResults, token, roles }) {
       await refresh(); setNotice('Запись удалена.');
     } catch (error) { setNotice(getError(error.message)); }
   }
-  const columns = active === 'devices' ? ['Устройство', 'Компания', 'Тип / модель', 'IP-адрес', 'Статус'] : active === 'companies' ? ['Компания', 'Адрес', 'Контакты'] : active === 'models' ? ['Модель', 'Производитель', 'Тип устройства'] : ['Название', 'Идентификатор'];
+  const columns = active === 'devices' ? availableSortFields.map(field => field.label) : active === 'companies' ? ['Компания', 'Адрес', 'Контакты'] : active === 'models' ? ['Модель', 'Производитель', 'Тип устройства'] : ['Название', 'Идентификатор'];
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
-      <div className="brand"><div className="brand-mark"><Layers3 size={20}/></div><div><strong>nexus<span>.</span></strong><small>IT MANAGEMENT</small></div></div>
-      <div className="workspace-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <div className="workspace"><div className="workspace-icon">N</div><div><strong>Моя организация</strong><small>Рабочее пространство</small></div><ChevronDown size={15}/></div>
       <div className="nav-label">ОБЗОР</div>
-      <button className="nav-item overview" onClick={() => selectSection('devices')}><LayoutDashboard size={18}/> Обзор инфраструктуры</button>
-      <div className="nav-label nav-label-flex">УПРАВЛЕНИЕ <span>+</span></div>
-      <nav>{sections.map(section => { const Icon = section.icon; return <button key={section.key} className={`nav-item ${active === section.key ? 'active' : ''}`} onClick={() => selectSection(section.key)}><Icon size={18}/><span>{section.label}</span>{section.key === 'devices' && <span className="nav-count">{filled('devices')}</span>}</button>; })}</nav>
-      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><strong>Всё под контролем</strong><p>Ваши IT-активы в одном месте.</p></div><div className="profile"><div className="avatar">А</div><div><strong>Администратор</strong><small>Рабочий аккаунт</small></div><MoreHorizontal size={18}/></div></div>
+      <button className={`nav-item overview ${overview ? 'active' : ''}`} onClick={() => { setOverview(true); setMobileOpen(false); }}><LayoutDashboard size={18}/> Обзор инфраструктуры</button>
+      <nav>{sections.map(section => { const Icon = section.icon; return <button key={section.key} className={`nav-item ${!overview && active === section.key ? 'active' : ''} ${section.key === 'devices' ? 'nav-devices' : ''}`} onClick={() => selectSection(section.key)}><Icon size={18}/><span>{section.label}</span>{section.key === 'devices' && <span className="nav-count">{filled('devices')}</span>}</button>; })}</nav>
+
     </aside>
     {mobileOpen && <button className="sidebar-backdrop" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)}/>}
     <main className="main">
-      <header className="topbar"><button className="mobile-menu icon-button" aria-label="Открыть меню" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumbs"><span>Рабочее пространство</span><span className="crumb-slash">/</span><strong>{current.label}</strong></div><div className="top-actions"><span className="live-dot"/> Система управления активами <div className="top-avatar">А</div></div></header>
+      <header className="topbar"><button className="mobile-menu icon-button" aria-label="Открыть меню" onClick={() => setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumbs"><span>Рабочее пространство</span><span className="crumb-slash">/</span><strong>{overview ? 'Обзор инфраструктуры' : current.label}</strong></div><div className="top-actions"><span className="live-dot"/> Система управления активами <div className="top-avatar">А</div></div></header>
       <div className="content">
-        <div className="page-heading"><div><div className="eyebrow"><span/> IT ASSET MANAGEMENT</div><h1>{active === 'devices' ? 'Устройства' : current.label}<span className="heading-period">.</span></h1><p>{active === 'devices' ? 'Все ваши IT-активы в одном месте. Отслеживайте и управляйте инфраструктурой.' : 'Управляйте записями справочника вашей инфраструктуры.'}</p></div><div className="heading-actions">{canEdit && active === "devices" && <button className="secondary-button" onClick={() => setImporting(true)}>{"\u0418\u043c\u043f\u043e\u0440\u0442 CSV"}</button>}<button className="primary-button" onClick={() => openEditor()}><Plus size={18}/> Добавить {current.singular}</button></div></div>
-        <div className="stats-grid"><Stat icon={Monitor} label="Всего устройств" value={filled('devices')} note="В вашей инфраструктуре" tone="violet"/><Stat icon={Building2} label="Компании" value={filled('companies')} note="В базе данных" tone="blue"/><Stat icon={Layers3} label="Типы устройств" value={filled('types')} note="Категории активов" tone="orange"/><Stat icon={ShieldCheck} label="Статусы" value={filled('statuses')} note="Доступно для назначения" tone="green"/></div>
-        <section className="table-card"><div className="table-heading"><div><div className="section-kicker">КАТАЛОГ АКТИВОВ</div><h2>{active === 'devices' ? 'Все устройства' : current.label} <span className="count-pill">{results[active]?.error ? '—' : filtered.length}</span></h2><p>{active === 'devices' ? 'Просматривайте и управляйте вашими устройствами' : 'Просматривайте и редактируйте записи справочника'}</p></div><button className="icon-button refresh" onClick={refresh} title="Обновить данные" aria-label="Обновить данные"><RefreshCw size={17}/></button></div>
+        <div className="page-heading"><h1>{overview ? 'Обзор инфраструктуры' : current.label}<span className="heading-period">.</span></h1>{!overview && canEdit && <div className="heading-actions">{active === 'devices' && <button className="secondary-button" onClick={() => setImporting(true)}>Импорт CSV</button>}<button className="primary-button" onClick={() => openEditor()}><Plus size={18}/> Добавить {current.singular}</button></div>}</div>
+        {overview && <div className="stats-grid"><Stat icon={Monitor} label="Всего устройств" value={filled('devices')} note="В вашей инфраструктуре" tone="violet"/><Stat icon={Building2} label="Компании" value={filled('companies')} note="В базе данных" tone="blue"/><Stat icon={Layers3} label="Типы устройств" value={filled('types')} note="Категории активов" tone="orange"/><Stat icon={ShieldCheck} label="Статусы" value={filled('statuses')} note="Доступно для назначения" tone="green"/></div>}
+        {!overview && <section className="table-card"><div className="table-heading"><div><div className="section-kicker">КАТАЛОГ АКТИВОВ</div><h2>{active === 'devices' ? 'Все устройства' : current.label} <span className="count-pill">{results[active]?.error ? '—' : filtered.length}</span></h2><p>{active === 'devices' ? 'Просматривайте и управляйте вашими устройствами' : 'Просматривайте и редактируйте записи справочника'}</p></div><button className="icon-button refresh" onClick={refresh} title="Обновить данные" aria-label="Обновить данные"><RefreshCw size={17}/></button></div>
           <div className="table-toolbar"><div className="search"><Search size={17}/><input aria-label="Поиск" placeholder="Поиск по записям..." value={query} onChange={event => setQuery(event.target.value)}/><span>⌘ K</span></div><div className="toolbar-hint"><ArrowDownUp size={15}/> Всего записей: {results[active]?.error ? '—' : (results[active]?.data.length || 0)}</div></div>
           <SortingControls
             fields={availableSortFields}
@@ -158,12 +160,22 @@ export default function Dashboard({ initialResults, token, roles }) {
             onChangeDirection={direction => setSortDirectionsBySection(previous => ({ ...previous, [active]: direction }))}
           />
           {notice && !editing && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Закрыть"><X size={16}/></button></div>}
-          {results[active]?.error ? <div className="empty"><div className="empty-icon error-icon"><Database size={23}/></div><h3>Нет подключения к данным</h3><p>{results[active].error}</p><button className="secondary-button" onClick={refresh}><RefreshCw size={15}/> Повторить</button></div> : filtered.length === 0 ? <div className="empty"><div className="empty-icon"><Archive size={23}/></div><h3>{query ? 'Ничего не найдено' : 'Здесь пока пусто'}</h3><p>{query ? 'Попробуйте изменить поисковый запрос.' : `Добавьте ${current.singular}, чтобы начать работу.`}</p>{!query && canEdit && <button className="secondary-button" onClick={() => openEditor()}><Plus size={16}/> Добавить запись</button>}</div> : <div className="table-scroll"><table><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}<th><span className="sr-only">Действия</span></th></tr></thead><tbody>{sortedRecords.map(item => <tr key={item.id}>
-            <td><div className="identity"><div className={`item-icon ${active === 'devices' ? 'device-icon' : ''}`}>{active === 'devices' ? <Monitor size={17}/> : initials(item.name)}</div><div><strong>{item.hostname || item.name}</strong><small>{active === 'devices' ? item.domainName : `ID #${item.id}`}</small></div></div></td>
-            {active === 'devices' ? <><td>{item.company?.name || lookup(data, 'companies', item.companyId)}</td><td><div>{item.deviceType?.name || lookup(data, 'types', item.deviceTypeId)}</div><small className="muted">{item.deviceModel?.name || lookup(data, 'models', item.deviceModelId)}</small></td><td className="mono">{item.ipAddress}</td><td><span className="status-badge"><span/>{item.status?.name || lookup(data, 'statuses', item.statusId)}</span></td></> : active === 'companies' ? <><td>{item.address || '—'}</td><td>{item.email || item.phoneNumber || '—'}</td></> : active === 'models' ? <><td>{lookup(data, 'manufacturers', item.manufacturerId)}</td><td>{lookup(data, 'types', item.deviceTypeId)}</td></> : <td className="muted">#{item.id}</td>}
-            <td><div className="row-actions">{canEdit && <><button onClick={() => openEditor(item)} aria-label={`Изменить ${item.hostname || item.name}`} title="Изменить"><Settings2 size={16}/></button><button onClick={() => remove(item)} aria-label={`Удалить ${item.hostname || item.name}`} title="Удалить"><Trash2 size={16}/></button></>}</div></td></tr>)}</tbody></table></div>}
-          <div className="table-footer"><span>Показано {results[active]?.error ? 0 : filtered.length} из {results[active]?.error ? '—' : (results[active]?.data.length || 0)} записей</span><span>CMDB <ArrowRight size={14}/></span></div>
-        </section><footer className="page-footer"><span>© {new Date().getFullYear()} Nexus CMDB</span><span>Создано для порядка в инфраструктуре <span className="footer-spark">✦</span></span></footer>
+          {results[active]?.error ? <div className="empty"><div className="empty-icon error-icon"><Database size={23}/></div><h3>Нет подключения к данным</h3><p>{results[active].error}</p><button className="secondary-button" onClick={refresh}><RefreshCw size={15}/> Повторить</button></div> : filtered.length === 0 ? <div className="empty"><div className="empty-icon"><Archive size={23}/></div><h3>{query ? 'Ничего не найдено' : 'Здесь пока пусто'}</h3><p>{query ? 'Попробуйте изменить поисковый запрос.' : `Добавьте ${current.singular}, чтобы начать работу.`}</p>{!query && canEdit && <button className="secondary-button" onClick={() => openEditor()}><Plus size={16}/> Добавить запись</button>}</div> : <div className="table-scroll"><table className={active === 'devices' ? 'devices-table' : undefined}><thead><tr>{columns.map(column => <th key={column}>{column}</th>)}<th><span className="sr-only">Действия</span></th></tr></thead><tbody>{sortedRecords.map(item => <tr key={item.id}>
+            {active === 'devices' ? <>
+              <td>{item.id}</td>
+              <td><div className="identity"><div className="item-icon device-icon"><Monitor size={17}/></div><strong>{item.hostname || '\u2014'}</strong></div></td>
+              <td>{item.company?.name || lookup(data, 'companies', item.companyId)}</td>
+              <td>{item.deviceType?.name || lookup(data, 'types', item.deviceTypeId)}</td>
+              <td>{item.deviceModel?.name || lookup(data, 'models', item.deviceModelId)}</td>
+              <td>{item.operatingSystem?.name || lookup(data, 'operating-systems', item.operatingSystemId)}</td>
+              <td><span className="status-badge"><span/>{item.status?.name || lookup(data, 'statuses', item.statusId)}</span></td>
+              <td className="mono">{item.ipAddress || '\u2014'}</td>
+              <td>{item.domainName || '\u2014'}</td>
+              <td><PercentBadge value={item.percent}/></td>
+            </> : <><td><div className="identity"><div className="item-icon">{initials(item.name)}</div><div><strong>{item.name}</strong><small>ID #{item.id}</small></div></div></td>{active === 'companies' ? <><td>{item.address || '—'}</td><td>{item.email || item.phoneNumber || '—'}</td></> : active === 'models' ? <><td>{lookup(data, 'manufacturers', item.manufacturerId)}</td><td>{lookup(data, 'types', item.deviceTypeId)}</td></> : <td className="muted">#{item.id}</td>}</>}
+            <td><div className="row-actions">{canEdit && <><button onClick={() => openEditor(item)} aria-label={`Изменить ${item.hostname || item.name}`} title="Изменить"><Settings2 size={21} strokeWidth={2.4}/></button><button onClick={() => remove(item)} aria-label={`Удалить ${item.hostname || item.name}`} title="Удалить"><Trash2 size={21} strokeWidth={2.4}/></button></>}</div></td></tr>)}</tbody></table></div>}
+          <div className="table-footer"><span>Показано {results[active]?.error ? 0 : filtered.length} из {results[active]?.error ? '—' : (results[active]?.data.length || 0)} записей</span></div>
+        </section>}
       </div>
     </main>
     {importing && <DeviceImport token={token} onClose={() => setImporting(false)} onImported={async (count) => {
