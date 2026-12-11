@@ -1,0 +1,8 @@
+﻿.env
+.env.*
+!.env.auth.example
+**/bin/
+**/obj/
+**/node_modules/
+**/.next/
+.vs/

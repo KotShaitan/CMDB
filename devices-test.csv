@@ -1,0 +1,11 @@
+DeviceType,DeviceModel,Manufacturer,OperatingSystem,Status,Company,Hostname,IPAddress,DomainName,Percent
+Server,PowerEdge R750,Dell,Ubuntu Server 22.04,Active,Test Company,cmdb-test-srv-01,192.0.2.10,test.example,25.5
+Server,PowerEdge R750,Dell,Ubuntu Server 22.04,Active,Test Company,cmdb-test-srv-02,192.0.2.11,test.example,75
+Server,ProLiant DL380,HPE,Windows Server 2022,Maintenance,Test Company,cmdb-test-srv-03,192.0.2.12,test.example,50
+Laptop,ThinkPad T14,Lenovo,Windows 11,Active,Test Company,cmdb-test-laptop-01,192.0.2.20,test.example,0
+Laptop,ThinkPad T14,Lenovo,Windows 11,Inactive,Test Company,cmdb-test-laptop-02,192.0.2.21,test.example,100
+Laptop,,,Ubuntu 24.04,Active,Test Company,cmdb-test-laptop-03,192.0.2.22,test.example,10.25
+Desktop,OptiPlex 7010,Dell,Windows 11,Active,Test Company,cmdb-test-pc-01,192.0.2.30,test.example,35
+Desktop,OptiPlex 7010,Dell,Windows 11,Active,Test Company,cmdb-test-pc-02,192.0.2.31,test.example,42.5
+Virtual Machine,,,Debian 12,Active,Test Company,cmdb-test-vm-01,192.0.2.40,test.example,12.5
+Virtual Machine,,,Debian 12,Maintenance,Test Company,cmdb-test-vm-02,192.0.2.41,test.example,80
