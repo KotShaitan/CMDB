@@ -30,6 +30,9 @@ public class OperatingSystemService
             return null;
         }
         existingOperatingSystem.Name = updatedOperatingSystem.Name;
+        existingOperatingSystem.Version = updatedOperatingSystem.Version;
+        existingOperatingSystem.Architecture = updatedOperatingSystem.Architecture;
+        existingOperatingSystem.Core = updatedOperatingSystem.Core;
         await _operatingSystemRepository.SaveAsync();
         return existingOperatingSystem;
     }

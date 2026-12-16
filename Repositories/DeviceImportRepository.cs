@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 public partial class DeviceRepository
 {
@@ -10,6 +10,7 @@ public partial class DeviceRepository
         var operatingSystems = await _context.OperatingSystems.ToListAsync();
         var statuses = await _context.DeviceStatuses.ToListAsync();
         var companies = await _context.Companies.ToListAsync();
+        var softwareItems = await _context.Software.ToListAsync();
 
         foreach (var device in devices)
         {
@@ -22,10 +23,13 @@ public partial class DeviceRepository
             }
             device.DeviceType = type;
 
-            var operatingSystem = operatingSystems.FirstOrDefault(item => item.Name == device.OperatingSystem.Name);
+            var importedOperatingSystem = device.OperatingSystem!;
+            var operatingSystem = operatingSystems.FirstOrDefault(item => item.Name == importedOperatingSystem.Name &&
+                item.Version == importedOperatingSystem.Version && item.Architecture == importedOperatingSystem.Architecture &&
+                item.Core == importedOperatingSystem.Core);
             if (operatingSystem == null)
             {
-                operatingSystem = device.OperatingSystem;
+                operatingSystem = importedOperatingSystem;
                 operatingSystems.Add(operatingSystem);
                 _context.OperatingSystems.Add(operatingSystem);
             }
@@ -72,6 +76,23 @@ public partial class DeviceRepository
                     _context.DeviceModels.Add(model);
                 }
                 device.DeviceModel = model;
+            }
+
+            var importedSoftware = device.Software.ToList();
+            device.Software.Clear();
+            foreach (var importedItem in importedSoftware)
+            {
+                var software = softwareItems.FirstOrDefault(item => item.Name == importedItem.Name && item.Version == importedItem.Version);
+                if (software == null)
+                {
+                    software = importedItem;
+                    softwareItems.Add(software);
+                    _context.Software.Add(software);
+                }
+                if (!device.Software.Contains(software))
+                {
+                    device.Software.Add(software);
+                }
             }
 
             _context.Devices.Add(device);

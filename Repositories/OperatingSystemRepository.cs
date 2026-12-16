@@ -24,6 +24,9 @@ public class OperatingSystemRepository
         var createdOperatingSystem = new OperatingSystem
         {
             Name = operatingSystem.Name,
+            Version = operatingSystem.Version,
+            Architecture = operatingSystem.Architecture,
+            Core = operatingSystem.Core,
         };
         _context.OperatingSystems.Add(createdOperatingSystem);
         await _context.SaveChangesAsync();

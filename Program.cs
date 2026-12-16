@@ -73,12 +73,24 @@ builder.Services
 builder.Services.AddDbContext<CmdbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+    }
     options.UseNpgsql(connectionString);
 });
 
 builder.Services.AddScoped<DeviceRepository>();
 builder.Services.AddScoped<DeviceService>();
+builder.Services.AddScoped<DeviceSoftwareRepository>();
+builder.Services.AddScoped<DeviceSoftwareService>();
 builder.Services.AddScoped<DeviceCsvService>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<LocationRepository>();
+builder.Services.AddScoped<LocationService>();
+builder.Services.AddScoped<SoftwareRepository>();
+builder.Services.AddScoped<SoftwareService>();
 builder.Services.AddScoped<CompanyRepository>();
 builder.Services.AddScoped<CompanyService>();
 builder.Services.AddScoped<ManufacturerRepository>();
@@ -101,7 +113,8 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        logger.LogInformation("Applying database migrations.");
+        var pendingMigrations = await databaseContext.Database.GetPendingMigrationsAsync();
+        logger.LogInformation("Applying database migrations. Pending: {Migrations}", string.Join(", ", pendingMigrations));
         await databaseContext.Database.MigrateAsync();
         logger.LogInformation("Database migrations applied successfully.");
 
@@ -134,7 +147,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception exception)
     {
-        logger.LogError(exception, "Failed to apply database migrations. Application startup is aborted.");
+        logger.LogError(exception, "Failed to initialize the database. Application startup is aborted.");
         throw;
     }
 }

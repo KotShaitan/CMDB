@@ -27,6 +27,7 @@ public class CompanyRepository
             Address = company.Address,
             PhoneNumber = company.PhoneNumber,
             Email = company.Email,
+            Domain = company.Domain,
         };
         _context.Companies.Add(createdCompany);
         await _context.SaveChangesAsync();

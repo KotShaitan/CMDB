@@ -34,7 +34,6 @@ public class DeviceController : ControllerBase
 
     [Authorize(Roles = "admin,manager")]
     [HttpPost("/api/v1/create_device")]
-    [Authorize(Roles = "admin,manager")]
     [HttpPost("/api/v1/devices")]
     public async Task<ActionResult<Device>> CreateDevice([FromBody] Device device)
     {
@@ -117,10 +116,7 @@ public class DeviceController : ControllerBase
             && (device.DeviceModelId is null || device.DeviceModelId > 0)
             && device.OperatingSystemId > 0
             && device.StatusId > 0
-            && device.CompanyId > 0
-            && !string.IsNullOrWhiteSpace(device.Hostname)
-            && !string.IsNullOrWhiteSpace(device.IPAddress)
-            && !string.IsNullOrWhiteSpace(device.DomainName);
+            && device.CompanyId > 0;
     }
 }
 

@@ -67,15 +67,12 @@ namespace CMDB.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("DomainName")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Hostname")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("IPAddress")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("OperatingSystemId")
@@ -193,6 +190,7 @@ namespace CMDB.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("FirstName")
@@ -207,6 +205,7 @@ namespace CMDB.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -267,8 +266,17 @@ namespace CMDB.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Architecture")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Core")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Version")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -321,6 +329,9 @@ namespace CMDB.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Version")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
