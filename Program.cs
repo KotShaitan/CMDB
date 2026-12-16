@@ -84,6 +84,7 @@ builder.Services.AddScoped<DeviceRepository>();
 builder.Services.AddScoped<DeviceService>();
 builder.Services.AddScoped<DeviceSoftwareRepository>();
 builder.Services.AddScoped<DeviceSoftwareService>();
+builder.Services.AddScoped<TemlateLoadService>();
 builder.Services.AddScoped<DeviceCsvService>();
 builder.Services.AddScoped<ManufacturerCsvService>();
 builder.Services.AddScoped<DeviceModelCsvService>();
@@ -135,6 +136,8 @@ using (var scope = app.Services.CreateScope())
             }
         }
         await databaseContext.SaveChangesAsync();
+
+        await scope.ServiceProvider.GetRequiredService<TemlateLoadService>().LoadIfEnabledAsync();
 
         var adminEmail = "admin@m.ru";
         if (!await databaseContext.Users.AnyAsync(user => user.Email == adminEmail))

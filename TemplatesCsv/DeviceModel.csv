@@ -1,0 +1,33 @@
+DeviceModel,Manufacturer,DeviceType
+Latitude 5450,Dell,Laptop
+Latitude 7440,Dell,Laptop
+Precision  Tower 3680,Dell,Workstation
+OptiPlex 7010,Dell,Desktop
+PowerEdge R760,Dell,Server
+ProBook 450 G10,HP,Laptop
+EliteBook 840 G10,HP,Laptop
+ProDesk 400 G9,HP,Desktop
+LaserJet Pro 4001dn,HP,Printer
+ProLiant DL380 Gen11,HPE,Server
+ThinkPad T14 Gen 4,Lenovo,Laptop
+ThinkPad X1 Carbon Gen 12,Lenovo,Laptop
+ThinkCentre M70q Gen 4,Lenovo,Desktop
+ThinkSystem SR650 V3,Lenovo,Server
+MacBook Air 13-inch M3,Apple,Laptop
+MacBook Pro 14-inch M3,Apple,Laptop
+Mac mini M2,Apple,Desktop
+iPhone 15,Apple,Smartphone
+iPad 10th generation,Apple,Tablet
+Galaxy S24,Samsung,Smartphone
+Galaxy Tab S9,Samsung,Tablet
+Catalyst 9300,Cisco,Switch
+Catalyst 9200,Cisco,Switch
+ISR 4331,Cisco,Router
+UniFi U6 Pro,Ubiquiti,Access Point
+hEX S,MikroTik,Router
+FortiGate 60F,Fortinet,Firewall
+DiskStation DS923+,Synology,Storage
+Smart-UPS SMT1500,APC,UPS
+EcoTank ET-2850,Epson,Printer
+imageRUNNER ADVANCE DX C5840i,Canon,Printer
+HL-L2350DW,Brother,Printer

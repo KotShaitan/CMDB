@@ -8,6 +8,7 @@ RUN dotnet publish CMDB.csproj -c Release -o /app/publish --no-restore /p:UseApp
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish ./
+RUN chown "$APP_UID" /app /app/appsettings.json
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "CMDB.dll"]

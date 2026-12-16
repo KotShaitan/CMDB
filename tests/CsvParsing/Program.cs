@@ -40,3 +40,26 @@ if (CsvSoftwareReader.Read(softwareRow).Single().Name != "Agent") throw new Exce
 try { CsvSoftwareReader.Read(new Dictionary<string, string> { ["Software"] = "not json" }); throw new Exception("Invalid software accepted."); }
 catch (FormatException) { }
 Console.WriteLine("Shared CSV parser checks passed.");
+
+var templatesDirectory = Path.Combine(Directory.GetCurrentDirectory(), "TemplatesCsv");
+if (Directory.Exists(templatesDirectory))
+{
+    foreach (var (file, columns) in new (string, string[])[]
+    {
+        ("Manufacturer.csv", new[] { "Manufacturer" }),
+        ("DeviceType.csv", new[] { "DeviceType" }),
+        ("DeviceStatus.csv", new[] { "DeviceStatus" }),
+        ("DeviceModel.csv", new[] { "DeviceModel", "Manufacturer", "DeviceType" }),
+        ("OperatingSystem.csv", new[] { "OperatingSystem" }),
+        ("Software.csv", new[] { "Software" })
+    })
+    {
+        var rows = CsvTableReader.Parse(File.ReadAllText(Path.Combine(templatesDirectory, file)), columns);
+        if (file == "Software.csv")
+        {
+            foreach (var row in rows)
+                if (CsvSoftwareReader.Read(row).Count != 1) throw new Exception("Invalid software template row.");
+        }
+        Console.WriteLine($"{file}: {rows.Count} rows validated.");
+    }
+}

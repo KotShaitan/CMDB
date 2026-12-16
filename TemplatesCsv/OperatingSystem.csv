@@ -1,0 +1,17 @@
+OperatingSystem,OperatingSystemVersion,OperatingSystemArchitecture,OperatingSystemCore
+Windows,11,x64,Windows NT
+Windows,10,x64,Windows NT
+Windows Server,2022,x64,Windows NT
+Windows Server,2019,x64,Windows NT
+Ubuntu,24.04 LTS,x64,Linux
+Ubuntu,22.04 LTS,x64,Linux
+Debian,12,x64,Linux
+Red Hat Enterprise Linux,9,x64,Linux
+Rocky Linux,9,x64,Linux
+AlmaLinux,9,x64,Linux
+macOS,Sonoma,ARM64,XNU
+macOS,Ventura,ARM64,XNU
+Android,14,ARM64,Linux
+iOS,17,ARM64,XNU
+iPadOS,17,ARM64,XNU
+VMware ESXi,8.0,x64,VMkernel
