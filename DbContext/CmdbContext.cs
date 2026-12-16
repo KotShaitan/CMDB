@@ -7,6 +7,9 @@ public class CmdbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Company> Companies => Set<Company>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<Software> Software => Set<Software>();
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<DeviceModel> DeviceModels => Set<DeviceModel>();
     public DbSet<DeviceType> DeviceTypes => Set<DeviceType>();
@@ -21,6 +24,22 @@ public class CmdbContext : DbContext
         modelBuilder.Entity<User>()
             .HasMany(user => user.Roles)
             .WithMany(role => role.Users);
+
+        modelBuilder.Entity<Device>()
+            .HasMany(device => device.Software)
+            .WithMany(software => software.Devices);
+
+        modelBuilder.Entity<Location>()
+            .HasOne(location => location.Company)
+            .WithMany(company => company.Locations)
+            .HasForeignKey(location => location.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Employee>()
+            .HasOne(employee => employee.Company)
+            .WithMany(company => company.Employees)
+            .HasForeignKey(employee => employee.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Device>()
             .HasOne(device => device.Company)

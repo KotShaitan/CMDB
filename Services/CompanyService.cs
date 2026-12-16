@@ -33,6 +33,7 @@ public class CompanyService
         existingCompany.Address = updatedCompany.Address;
         existingCompany.PhoneNumber = updatedCompany.PhoneNumber;
         existingCompany.Email = updatedCompany.Email;
+        existingCompany.Domain = updatedCompany.Domain;
         await _companyRepository.SaveAsync();
         return existingCompany;
     }

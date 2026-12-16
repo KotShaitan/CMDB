@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 public class Device
 {
     public int Id { get; set; }
@@ -17,6 +19,11 @@ public class Device
     public int CompanyId { get; set; }
     public Company Company { get; set; } = null!;
 
+    public string? SerialNumber { get; set; }
+
+    [JsonIgnore]
+    public ICollection<Software> Software { get; set; } = new List<Software>();
+
     public string Hostname { get; set; } = null!;
     public string IPAddress { get; set; } = null!;
     public string DomainName { get; set; } = null!;
@@ -29,6 +36,7 @@ public class Device
         OperatingSystemId = updatedDevice.OperatingSystemId;
         StatusId = updatedDevice.StatusId;
         CompanyId = updatedDevice.CompanyId;
+        SerialNumber = updatedDevice.SerialNumber;
         Hostname = updatedDevice.Hostname;
         IPAddress = updatedDevice.IPAddress;
         DomainName = updatedDevice.DomainName;

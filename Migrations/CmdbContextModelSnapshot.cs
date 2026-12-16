@@ -31,6 +31,9 @@ namespace CMDB.Migrations
                     b.Property<string>("Address")
                         .HasColumnType("text");
 
+                    b.Property<string>("Domain")
+                        .HasColumnType("text");
+
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
@@ -81,6 +84,9 @@ namespace CMDB.Migrations
                     b.Property<double>("Percent")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("text");
+
                     b.Property<int>("StatusId")
                         .HasColumnType("integer");
 
@@ -126,6 +132,21 @@ namespace CMDB.Migrations
                     b.ToTable("DeviceModels");
                 });
 
+            modelBuilder.Entity("DeviceSoftware", b =>
+                {
+                    b.Property<int>("DevicesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoftwareId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("DevicesId", "SoftwareId");
+
+                    b.HasIndex("SoftwareId");
+
+                    b.ToTable("DeviceSoftware");
+                });
+
             modelBuilder.Entity("DeviceStatus", b =>
                 {
                     b.Property<int>("Id")
@@ -158,6 +179,67 @@ namespace CMDB.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeviceTypes");
+                });
+
+            modelBuilder.Entity("Employee", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("MiddleName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("Employees");
+                });
+
+            modelBuilder.Entity("Location", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("Locations");
                 });
 
             modelBuilder.Entity("Manufacturer", b =>
@@ -227,6 +309,23 @@ namespace CMDB.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("RoleUser");
+                });
+
+            modelBuilder.Entity("Software", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Software");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -326,6 +425,43 @@ namespace CMDB.Migrations
                     b.Navigation("Manufacturer");
                 });
 
+            modelBuilder.Entity("DeviceSoftware", b =>
+                {
+                    b.HasOne("Device", null)
+                        .WithMany()
+                        .HasForeignKey("DevicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Software", null)
+                        .WithMany()
+                        .HasForeignKey("SoftwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Employee", b =>
+                {
+                    b.HasOne("Company", "Company")
+                        .WithMany("Employees")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("Location", b =>
+                {
+                    b.HasOne("Company", "Company")
+                        .WithMany("Locations")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("RoleUser", b =>
                 {
                     b.HasOne("Role", null)
@@ -344,6 +480,10 @@ namespace CMDB.Migrations
             modelBuilder.Entity("Company", b =>
                 {
                     b.Navigation("Devices");
+
+                    b.Navigation("Employees");
+
+                    b.Navigation("Locations");
                 });
 
             modelBuilder.Entity("DeviceModel", b =>

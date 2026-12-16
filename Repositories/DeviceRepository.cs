@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 public partial class DeviceRepository
 {
@@ -40,6 +40,7 @@ public partial class DeviceRepository
             OperatingSystemId = device.OperatingSystemId,
             StatusId = device.StatusId,
             CompanyId = device.CompanyId,
+            SerialNumber = device.SerialNumber,
             Hostname = device.Hostname,
             IPAddress = device.IPAddress,
             DomainName = device.DomainName,
