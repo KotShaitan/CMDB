@@ -28,3 +28,15 @@ if (device.SerialNumber != "SN-1" || device.Hostname != null || device.IPAddress
 try { DeviceCsvService.Parse("DeviceType,DeviceModel,Manufacturer,OperatingSystem,Status,Company,Hostname,IPAddress,DomainName,Percent,Software\nServer,,,Linux,Active,Company,,,,0,invalid"); throw new Exception("Invalid software accepted."); }
 catch (FormatException) { }
 Console.WriteLine("Extended CSV checks passed.");
+
+var table = CsvTableReader.Parse("DeviceType;Manufacturer;Extra\nServer;\"Компания; А\";x\n", "DeviceType", "Manufacturer");
+if (table.Count != 1 || table[0]["manufacturer"] != "Компания; А") throw new Exception("Shared CSV table parsing failed.");
+try { CsvTableReader.Parse("DeviceType;DeviceType\nServer;Server", "DeviceType"); throw new Exception("Duplicate headers accepted."); }
+catch (FormatException) { }
+try { CsvTableReader.Parse("DeviceType;Manufacturer\nServer", "DeviceType", "Manufacturer"); throw new Exception("Invalid row accepted."); }
+catch (FormatException) { }
+var softwareRow = CsvTableReader.Parse("Software\n\"[{\"\"name\"\":\"\"Agent\"\",\"\"version\"\":\"\"1\"\"}]\"", "Software")[0];
+if (CsvSoftwareReader.Read(softwareRow).Single().Name != "Agent") throw new Exception("Software parsing failed.");
+try { CsvSoftwareReader.Read(new Dictionary<string, string> { ["Software"] = "not json" }); throw new Exception("Invalid software accepted."); }
+catch (FormatException) { }
+Console.WriteLine("Shared CSV parser checks passed.");
