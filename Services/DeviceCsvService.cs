@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Microsoft.VisualBasic.FileIO;
 
 public class DeviceCsvService
@@ -12,10 +12,20 @@ public class DeviceCsvService
 
     public async Task<int> ImportAsync(Stream stream)
     {
+        using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, true, leaveOpen: true);
+        var devices = Parse(await reader.ReadToEndAsync());
+        await _deviceRepository.ImportDevicesAsync(devices);
+        return devices.Count;
+    }
+
+    public static List<Device> Parse(string csv)
+    {
         var devices = new List<Device>();
-        using var parser = new TextFieldParser(stream, System.Text.Encoding.UTF8, true);
+        // Determine the delimiter from the header, not from data that may contain quoted separators.
+        var delimiter = DetectDelimiter(csv);
+        using var parser = new TextFieldParser(new StringReader(csv.TrimStart('\uFEFF')));
         parser.TextFieldType = FieldType.Delimited;
-        parser.SetDelimiters(",");
+        parser.SetDelimiters(delimiter);
         parser.HasFieldsEnclosedInQuotes = true;
         parser.TrimWhiteSpace = true;
 
@@ -59,7 +69,7 @@ public class DeviceCsvService
                 {
                     throw new FormatException($"Line {line}: DeviceModel and Manufacturer must both be filled or both be empty.");
                 }
-                if (!double.TryParse(values[9], NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) || !double.IsFinite(percent))
+                if (!double.TryParse(delimiter == ";" ? values[9].Replace(',', '.') : values[9], NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) || !double.IsFinite(percent))
                 {
                     throw new FormatException($"Line {line}: invalid Percent value.");
                 }
@@ -96,7 +106,25 @@ public class DeviceCsvService
             throw new FormatException("CSV contains no devices.");
         }
 
-        await _deviceRepository.ImportDevicesAsync(devices);
-        return devices.Count;
+        return devices;
+    }
+
+    private static string DetectDelimiter(string csv)
+    {
+        foreach (var delimiter in new[] { ",", ";" })
+        {
+            try
+            {
+                using var parser = new TextFieldParser(new StringReader(csv.TrimStart('\uFEFF')));
+                parser.SetDelimiters(delimiter);
+                parser.HasFieldsEnclosedInQuotes = true;
+                var headers = parser.ReadFields();
+                if (headers != null && headers.Length == 10 &&
+                    headers.Any(header => string.Equals(header.Trim(), "DeviceType", StringComparison.OrdinalIgnoreCase)))
+                    return delimiter;
+            }
+            catch (MalformedLineException) { }
+        }
+        throw new FormatException("Invalid CSV header. Use comma or semicolon as the delimiter; see the import format documentation.");
     }
 }

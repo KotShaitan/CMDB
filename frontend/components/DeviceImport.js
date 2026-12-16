@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { Upload, X } from 'lucide-react';
@@ -48,7 +48,7 @@ export default function DeviceImport({ token, onClose, onImported }) {
       <form onSubmit={submit}>
         <div className="import-help">
           <strong>Как подготовить файл</strong>
-          <p>Используйте кодировку UTF-8 и запятые в качестве разделителей. Первая строка — заголовки столбцов.</p>
+          <p>Используйте кодировку UTF-8 и запятую или точку с запятой в качестве разделителя. Первая строка — заголовки столбцов.</p>
           <p>Модель и производитель заполняются вместе или остаются пустыми. Новые компании и другие значения справочников будут созданы автоматически.</p>
           <p>Каждая строка добавляет новое устройство, даже если оно уже существует.</p>
           <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(template)}`} download="devices-template.csv">Скачать пример CSV</a>

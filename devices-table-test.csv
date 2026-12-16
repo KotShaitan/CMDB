@@ -1,0 +1,3 @@
+﻿DeviceType;DeviceModel;Manufacturer;OperatingSystem;Status;Company;Hostname;IPAddress;DomainName;Percent
+Server;PowerEdge R750;Dell;Ubuntu Server;Active;"Компания; Тест";test-server-01;192.0.2.10;test.example;25,5
+Laptop;;;Windows 11;Active;"Компания; Тест";test-laptop-01;192.0.2.11;test.example;0
