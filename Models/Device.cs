@@ -11,7 +11,7 @@ public class Device
     public DeviceModel? DeviceModel { get; set; }
 
     public int OperatingSystemId { get; set; }
-    public OperatingSystem OperatingSystem { get; set; } = null!;
+    public OperatingSystem? OperatingSystem { get; set; }
 
     public int StatusId { get; set; }
     public DeviceStatus Status { get; set; } = null!;
@@ -24,9 +24,9 @@ public class Device
     [JsonIgnore]
     public ICollection<Software> Software { get; set; } = new List<Software>();
 
-    public string Hostname { get; set; } = null!;
-    public string IPAddress { get; set; } = null!;
-    public string DomainName { get; set; } = null!;
+    public string? Hostname { get; set; }
+    public string? IPAddress { get; set; } 
+    public string? DomainName { get; set; } 
     public double Percent { get; set; }
 
     public Task UpdateAsync(Device updatedDevice)
