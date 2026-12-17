@@ -80,6 +80,9 @@ builder.Services.AddDbContext<CmdbContext>(options =>
     options.UseNpgsql(connectionString);
 });
 
+builder.Services.AddScoped<DeviceViewRepository>();
+builder.Services.AddScoped<DeviceViewService>();
+builder.Services.AddScoped<DeviceCsvExportService>();
 builder.Services.AddScoped<DeviceRepository>();
 builder.Services.AddScoped<DeviceService>();
 builder.Services.AddScoped<DeviceSoftwareRepository>();

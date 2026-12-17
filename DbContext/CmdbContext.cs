@@ -17,8 +17,35 @@ public class CmdbContext : DbContext
     public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
     public DbSet<OperatingSystem> OperatingSystems => Set<OperatingSystem>();
 
+    public DbSet<DeviceView> DeviceViews => Set<DeviceView>();
+    public DbSet<ViewField> ViewFields => Set<ViewField>();
+    public DbSet<DeviceViewField> DeviceViewFields => Set<DeviceViewField>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<DeviceView>().Property(view => view.Name).HasMaxLength(200).IsRequired();
+        modelBuilder.Entity<DeviceView>().HasOne(view => view.User).WithMany()
+            .HasForeignKey(view => view.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ViewField>().Property(field => field.Name).HasMaxLength(100).IsRequired();
+        modelBuilder.Entity<ViewField>().HasIndex(field => field.Name).IsUnique();
+        modelBuilder.Entity<DeviceViewField>().HasKey(link => new { link.DeviceViewId, link.ViewFieldId });
+        modelBuilder.Entity<DeviceViewField>().HasOne(link => link.DeviceView).WithMany(view => view.Fields)
+            .HasForeignKey(link => link.DeviceViewId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DeviceViewField>().HasOne(link => link.ViewField).WithMany(field => field.Views)
+            .HasForeignKey(link => link.ViewFieldId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<ViewField>().HasData(
+            new ViewField { Id = 1, Name = "Id" },
+            new ViewField { Id = 2, Name = "DeviceType" },
+            new ViewField { Id = 3, Name = "DeviceModel" },
+            new ViewField { Id = 4, Name = "OperatingSystem" },
+            new ViewField { Id = 5, Name = "Status" },
+            new ViewField { Id = 6, Name = "Company" },
+            new ViewField { Id = 7, Name = "SerialNumber" },
+            new ViewField { Id = 8, Name = "Hostname" },
+            new ViewField { Id = 9, Name = "IPAddress" },
+            new ViewField { Id = 10, Name = "DomainName" },
+            new ViewField { Id = 11, Name = "Percent" });
+
         modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
         modelBuilder.Entity<Role>().HasIndex(role => role.Name).IsUnique();
         modelBuilder.Entity<User>()

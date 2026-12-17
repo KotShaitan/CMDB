@@ -178,6 +178,47 @@ namespace CMDB.Migrations
                     b.ToTable("DeviceTypes");
                 });
 
+            modelBuilder.Entity("DeviceView", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("DeviceViews");
+                });
+
+            modelBuilder.Entity("DeviceViewField", b =>
+                {
+                    b.Property<int>("DeviceViewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ViewFieldId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.HasKey("DeviceViewId", "ViewFieldId");
+
+                    b.HasIndex("ViewFieldId");
+
+                    b.ToTable("DeviceViewFields");
+                });
+
             modelBuilder.Entity("Employee", b =>
                 {
                     b.Property<int>("Id")
@@ -375,6 +416,84 @@ namespace CMDB.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ViewField", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ViewFields");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Id"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "DeviceType"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "DeviceModel"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "OperatingSystem"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Status"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Company"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "SerialNumber"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Hostname"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "IPAddress"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "DomainName"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Name = "Percent"
+                        });
+                });
+
             modelBuilder.Entity("Device", b =>
                 {
                     b.HasOne("Company", "Company")
@@ -451,6 +570,36 @@ namespace CMDB.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DeviceView", b =>
+                {
+                    b.HasOne("User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DeviceViewField", b =>
+                {
+                    b.HasOne("DeviceView", "DeviceView")
+                        .WithMany("Fields")
+                        .HasForeignKey("DeviceViewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ViewField", "ViewField")
+                        .WithMany("Views")
+                        .HasForeignKey("ViewFieldId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DeviceView");
+
+                    b.Navigation("ViewField");
+                });
+
             modelBuilder.Entity("Employee", b =>
                 {
                     b.HasOne("Company", "Company")
@@ -514,6 +663,11 @@ namespace CMDB.Migrations
                     b.Navigation("Devices");
                 });
 
+            modelBuilder.Entity("DeviceView", b =>
+                {
+                    b.Navigation("Fields");
+                });
+
             modelBuilder.Entity("Manufacturer", b =>
                 {
                     b.Navigation("DeviceModels");
@@ -522,6 +676,11 @@ namespace CMDB.Migrations
             modelBuilder.Entity("OperatingSystem", b =>
                 {
                     b.Navigation("Devices");
+                });
+
+            modelBuilder.Entity("ViewField", b =>
+                {
+                    b.Navigation("Views");
                 });
 #pragma warning restore 612, 618
         }
