@@ -59,6 +59,13 @@ public class DeviceViewService
             throw new ArgumentException(validationMessage);
         }
 
+        var existingViewId = view?.Id;
+        var nameExists = await _repository.NameExistsAsync(userId, name, existingViewId);
+        if (nameExists)
+        {
+            throw new ArgumentException("A view with this name already exists.");
+        }
+
         var selectedIds = new HashSet<int>();
         foreach (var id in ids)
         {

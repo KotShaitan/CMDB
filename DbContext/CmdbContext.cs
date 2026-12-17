@@ -24,6 +24,9 @@ public class CmdbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<DeviceView>().Property(view => view.Name).HasMaxLength(200).IsRequired();
+        modelBuilder.Entity<DeviceView>()
+            .HasIndex(view => new { view.UserId, view.Name })
+            .IsUnique();
         modelBuilder.Entity<DeviceView>().HasOne(view => view.User).WithMany()
             .HasForeignKey(view => view.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ViewField>().Property(field => field.Name).HasMaxLength(100).IsRequired();

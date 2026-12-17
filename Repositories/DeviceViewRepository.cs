@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 public class DeviceViewRepository
 {
@@ -26,6 +27,12 @@ public class DeviceViewRepository
             .FirstOrDefaultAsync(view => view.UserId == userId && view.Id == id);
     }
 
+    public Task<bool> NameExistsAsync(int userId, string name, int? excludedViewId)
+    {
+        return _context.DeviceViews.AnyAsync(view =>
+            view.UserId == userId && view.Name == name && view.Id != excludedViewId);
+    }
+
     public async Task SaveAsync(DeviceView view)
     {
         if (view.Id == 0)
@@ -33,7 +40,17 @@ public class DeviceViewRepository
             _context.DeviceViews.Add(view);
         }
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException postgresException
+            && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
+            && postgresException.ConstraintName == "IX_DeviceViews_UserId_Name")
+        {
+            throw new ArgumentException("A view with this name already exists.", exception);
+        }
     }
 
     public async Task DeleteAsync(DeviceView view)
