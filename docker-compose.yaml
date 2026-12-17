@@ -1,4 +1,4 @@
-services:
+﻿services:
   app:
     build:
       context: .
@@ -40,5 +40,21 @@ services:
       retries: 10
     restart: unless-stopped
 
+  locust:
+    image: locustio/locust:2.32.10
+    profiles: ["loadtest"]
+    ports:
+      - "127.0.0.1:8089:8089"
+    volumes:
+      - ./loadtest:/mnt/locust:ro
+    environment:
+      LOCUST_HOST: http://app:8080
+      LOCUST_EMAIL: ${LOCUST_EMAIL:-admin@m.ru}
+      LOCUST_PASSWORD: ${LOCUST_PASSWORD:-${INITIAL_ADMIN_PASSWORD}}
+    command: -f /mnt/locust/locustfile.py --host http://app:8080
+    depends_on:
+      - app
+
 volumes:
   postgres_data:
+
